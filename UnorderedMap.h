@@ -6,11 +6,11 @@
 
 namespace james {
 
-// uses closed addressing (buckets)
+// uses external chaining (buckets)
 template <typename K, typename V, typename H = std::hash<K>>
 class UnorderedMap {
 public:
-	// why explicit
+	// explicit, or else this is allowed UnorderedMap<std::string, int> m = 5;
 	explicit UnorderedMap(size_t noOfBuckets = 10, const H& hasher = H()) :
 		noOfBuckets_{std::max<size_t>(1, noOfBuckets)},
 		buckets_{std::vector<std::vector<std::pair<K, V>>>(noOfBuckets_, std::vector<std::pair<K, V>>())},
@@ -45,8 +45,12 @@ public:
 		}
 	}
 
+	size_t erase(const K& key) { // should return iterator
+
+	}
+
 	template <typename... Args>
-	std::pair<V&, bool> try_emplace(const K& key, Args&&... ctorArgs) { // supposed to return iterator?
+	std::pair<V&, bool> try_emplace(const K& key, Args&&... ctorArgs) {
 		if (contains(key)) {
 			return {(*this)[key], false};
 		}
